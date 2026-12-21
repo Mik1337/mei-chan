@@ -151,6 +151,7 @@ export function Fairy() {
       if (document.pointerLockElement !== el) el.requestPointerLock?.();
     };
     const move = (e: MouseEvent) => {
+      if (document.pointerLockElement !== el) return;
       const s = state.current;
       // chrome sometimes reports a huge jump on the first event after locking
       const dx = MathUtils.clamp(e.movementX, -120, 120);

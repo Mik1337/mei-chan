@@ -17,7 +17,7 @@ import {
 import { MAP_HALF_SIZE, playerPosition, type Controls } from "./controls";
 import { obstacles } from "./World";
 
-const MODEL_URL = "/fairy.glb";
+const MODEL_URL = `${import.meta.env.BASE_URL}fairy.glb`;
 const WALK_SPEED = 5.5;
 const SPRINT_SPEED = 10;
 const CROUCH_SPEED = 2.4;

@@ -254,12 +254,13 @@ export function Fairy({ obstacles }: { obstacles: Obstacle[] }) {
     s.phase += dt * (6 + planarSpeed * 1.4);
 
     const air = s.grounded ? 0 : 1;
+    const hop = s.grounded ? Math.abs(Math.sin(s.phase)) * 0.22 * s.move * (1 - s.crouch * 0.7) : 0;
     const squish = s.crouch * CROUCH_DROP + s.land * LAND_DROP;
-    b.position.y = 0;
-    b.rotation.x = MathUtils.damp(b.rotation.x, 0.18 * Math.min(s.move, 1.5) - air * 0.06, 8, dt);
+    b.position.y = hop;
+    b.rotation.x = MathUtils.damp(b.rotation.x, 0.16 * s.move - air * 0.06, 8, dt);
     b.rotation.z = MathUtils.damp(b.rotation.z, MathUtils.clamp(-s.turnRate * 0.04, -0.25, 0.25), 6, dt);
 
-    rig.idle.setEffectiveWeight(MathUtils.lerp(1, 0, Math.min(1, s.move * 1.5 + air)));
+    rig.idle.setEffectiveWeight(MathUtils.lerp(1, 0.35, Math.min(1, s.move + air)));
     s.blinkIn -= dt;
     if (s.blinkIn <= 0 && s.grounded) {
       rig.blink.reset().play();
@@ -282,19 +283,19 @@ export function Fairy({ obstacles }: { obstacles: Obstacle[] }) {
       rig.hips.updateMatrixWorld(true);
     }
 
-    const glide = Math.min(s.move, 1.5);
+    const swing = Math.sin(s.phase) * s.move;
     for (const arm of rig.arms) {
-      const out = air * 1.1 + glide * 0.35 + s.crouch * 0.35 + s.land * 0.3;
+      const out = air * 1.1 + s.crouch * 0.35 + s.land * 0.3;
       rotateBone(arm.upper, Z, arm.side * out, facing);
-      rotateBone(arm.upper, X, -glide * 0.25, facing);
+      rotateBone(arm.upper, X, swing * 0.55 * arm.side, facing);
       rotateBone(arm.fore, Z, arm.side * air * 0.5, facing);
       rotateBone(arm.hand, Z, arm.side * air * 0.4, facing);
     }
 
-    const flare = air * 0.35 + glide * 0.12;
+    const flare = air * 0.35 + Math.abs(Math.sin(s.phase)) * 0.08 * s.move;
     for (let i = 0; i < rig.skirt.length; i++) {
       const petal = rig.skirt[i];
-      const ripple = Math.sin(s.phase * 1.5 + i * 1.3) * 0.04 * glide;
+      const ripple = Math.sin(s.phase * 2 + i * 1.3) * 0.06 * s.move;
       const squishAngle =
         Math.acos(MathUtils.clamp((petal.drop - squish) / petal.length, -1, 1)) - petal.restAngle;
       rotateBone(petal.upper, petal.flareAxis, flare + ripple + squishAngle, facing);
@@ -302,8 +303,8 @@ export function Fairy({ obstacles }: { obstacles: Obstacle[] }) {
     }
 
     rotateBone(rig.head, Z, MathUtils.clamp(s.turnRate * 0.05, -0.3, 0.3), facing);
-    rotateBone(rig.head, X, -0.12 * glide, facing);
-    rotateBone(rig.headTip, X, -s.vy * 0.03 - glide * 0.12, facing);
+    rotateBone(rig.head, X, -0.12 * s.move, facing);
+    rotateBone(rig.headTip, X, -s.vy * 0.03 - swing * 0.1, facing);
     rotateBone(rig.headTip, Z, -s.turnRate * 0.06, facing);
 
     camTarget.set(p.position.x, p.position.y * 0.6 + 1.7 - squish * 0.6, p.position.z);

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import "./menu.css";
 
+export type MapId = "meadow" | "elden";
+
 const CONTROLS: { keys: string[]; label: string }[] = [
   { keys: ["W", "A", "S", "D"], label: "Move" },
   { keys: ["Shift"], label: "Sprint" },
@@ -8,9 +10,10 @@ const CONTROLS: { keys: string[]; label: string }[] = [
   { keys: ["C"], label: "Crouch" },
   { keys: ["Mouse"], label: "Look" },
   { keys: ["Scroll"], label: "Zoom" },
+  { keys: ["M"], label: "Switch map" },
 ];
 
-export function Menu() {
+export function Menu({ map, onMapChange }: { map: MapId; onMapChange: (m: MapId) => void }) {
   const [locked, setLocked] = useState(false);
 
   useEffect(() => {
@@ -20,7 +23,15 @@ export function Menu() {
   }, []);
 
   return (
-    <aside className="controls" aria-label="Controls">
+    <aside className="controls" aria-label="Controls" data-theme={map}>
+      <div className="map-switch" role="group" aria-label="Map">
+        <button type="button" data-active={map === "meadow"} onClick={() => onMapChange("meadow")}>
+          Meadow
+        </button>
+        <button type="button" data-active={map === "elden"} onClick={() => onMapChange("elden")}>
+          Lands Between
+        </button>
+      </div>
       <h2 className="controls-title">Controls</h2>
       <ul className="controls-list">
         {CONTROLS.map(({ keys, label }) => (

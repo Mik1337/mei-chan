@@ -5,7 +5,7 @@ import { playerPosition } from "./controls";
 
 const SUN_OFFSET = [18, 30, 12] as const;
 
-export function SunLight() {
+export function SunLight({ color = "#fff4e0", intensity = 2.2 }: { color?: string; intensity?: number }) {
   const light = useRef<DirectionalLight>(null);
 
   useEffect(() => {
@@ -26,8 +26,8 @@ export function SunLight() {
   return (
     <directionalLight
       ref={light}
-      intensity={2.2}
-      color="#fff4e0"
+      intensity={intensity}
+      color={color}
       castShadow
       shadow-mapSize={[2048, 2048]}
       shadow-bias={-0.0005}

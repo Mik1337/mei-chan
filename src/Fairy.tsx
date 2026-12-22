@@ -15,7 +15,7 @@ import {
   Vector3,
 } from "three";
 import { MAP_HALF_SIZE, playerPosition, type Controls } from "./controls";
-import { obstacles } from "./World";
+import type { Obstacle } from "./World";
 
 const MODEL_URL = `${import.meta.env.BASE_URL}fairy.glb`;
 const WALK_SPEED = 5.5;
@@ -54,7 +54,7 @@ function onlyTracks(clip: AnimationClip, keep: (name: string) => boolean) {
   return out;
 }
 
-export function Fairy() {
+export function Fairy({ obstacles }: { obstacles: Obstacle[] }) {
   const { scene, animations } = useGLTF(MODEL_URL);
   const player = useRef<Group>(null);
   const body = useRef<Group>(null);
